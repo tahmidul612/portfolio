@@ -3,7 +3,7 @@
 Reuses the private call reel's pipeline (reel.py) but reads a demo-only reel config
 and writes into the portfolio, with costs removed.
 
-    python3 build_demo.py <ai-phone-assistant repo> <demo reel.json> <out dir>
+    python3 build_demo.py <edwin repo>/phone <demo reel.json> <out dir>
 """
 import importlib.util
 import json
