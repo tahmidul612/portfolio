@@ -1,0 +1,78 @@
+---
+title: "Room Render"
+summary: "A Claude plugin that reads a floor plan, builds the room in 3D, tiles every surface, renders it in Blender and prints the client and install reports."
+group: workProject
+employer: "raphael-porcelain"
+weight: 10
+period: "Oct 2026 – now"
+featured: true
+thumbnail: "render-doorway.webp"
+thumbnailAlt: "A path-traced bathroom with warm white marble-look walls and a greige stone-look floor."
+tech:
+  - "Claude plugin"
+  - "MCP (FastMCP)"
+  - "Python"
+  - "Shapely"
+  - "Blender Cycles"
+  - "three.js"
+  - "Playwright"
+  - "Docker"
+---
+
+import Video from "@components/Video.astro";
+import Figure from "@components/Figure.astro";
+import explainerPoster from "./explainer-poster.webp";
+import explainerCaptions from "./explainer.vtt?url";
+import detail from "./render-detail.webp";
+import cutaway from "./render-cutaway.webp";
+import reportSetout from "./report-setout.webp";
+
+Room Render is for Raphael's sales reps, who present tile to architects, designers and executives and want to show it in the client's actual room. A rep uploads the floor plan in Claude and picks the tiles. Claude writes a scene spec for each room, and the server lays out every tile, renders the room in Blender, and prints a brochure for the client and an install pack for the crew. Getting the room right matters more than speed here: a render with the toilet on the wrong wall is worse than no render.
+
+<Video
+  src="/projects/room-render/explainer.mp4"
+  poster={explainerPoster}
+  captions={explainerCaptions}
+  caption="From a 1993 floor plan to the finished report, in about a minute"
+/>
+
+Everything on this page comes from a run on a 1993 U.S. Coast Guard apartment plan from the National Archives, which marks it as free of copyright in the US, with CC0 stone photos from ambientCG standing in for the catalogue. The tile names are made up.
+
+## From plan to 3D room
+
+Claude reads the plan and writes a scene spec: the room outline in metres, the door and its swing, the fixtures, and which tile goes on which surface in which pattern. The server measures the plan's dimension strings to confirm its scale, then draws the spec back over the sheet and reports how far each wall sits from the drawn line, so a misread wall shows up before anything renders. A Python layout engine then cuts every surface into tile pieces. It handles stack, offset, herringbone, chevron and diagonal layouts, picks joint widths from the installation standard, and centres the pattern so the cuts on opposite edges match.
+
+<Figure
+  src={cutaway}
+  alt="The bath seen from above with the ceiling and two walls removed, showing the toilet, vanity and shower in place."
+  caption="The same room as a cutaway, built straight from the spec"
+/>
+
+## Tiles that catch the light
+
+A tile photo is flat, so a wall of them looks like wallpaper. For every tile the server derives a normal map from its photo, so the grain and veining pick up light and shadow the way real stone does. Ribbed tiles get their rib profile from the photo too. Polished, satin and matte finishes each get their own roughness and a clear coat where the glaze needs one. (The tile close-up in the video turns the relief up so it reads at that size; in a room it is subtler.)
+
+## Photoreal, and only real tile
+
+Blender Cycles path-traces the final views on a GPU in a separate worker container. I kept image models out of the render path on purpose. The tile in the picture is the tile's own photo laid out piece by piece, which is the whole point when someone is choosing between two marbles. There is also a three.js viewer: one self-contained page per room that you can orbit like a dollhouse or walk through, shared with a link.
+
+<Figure
+  src={detail}
+  alt="A close-up of the floating vanity and backlit mirror against warm white marble-look tile."
+  caption="The detail view, one of the stills that goes into the client brochure"
+/>
+
+## The reports
+
+Two PDFs come out of a finished room. The client brochure has the renders and a page of tile cards. The install pack has a set-out drawing for every surface with the four edge cuts to 1/32″, grout notes for wet areas, and a quantities table that adds breakage and compares against the job's packing list.
+
+<Figure
+  src={reportSetout}
+  alt="An install pack page: wall set-out drawings with joint lines, edge cut sizes and piece counts."
+  caption="A set-out page from the install pack"
+  zoom
+/>
+
+## How it's built
+
+It's an MCP server (FastMCP) plus a Blender worker. The two share a file-based job store and task queue, and staff use it from claude.ai through a Claude plugin with Google sign-in. Layouts are deterministic: the same spec gives the same pieces every time, and a golden-image test catches render drift.

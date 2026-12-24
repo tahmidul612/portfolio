@@ -1,11 +1,11 @@
 ---
-import { getCollection, render } from "astro:content";
+import { getCollection, getEntry, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import Badges from "@components/Badges.astro";
 import Icon from "@components/Icon.astro";
 import Links from "@components/Links.astro";
 import Tech from "@components/Tech.astro";
-import { projectsIn, type Project } from "@lib/projects";
+import { groupLabels, projectsIn, type Project } from "@lib/projects";
 
 export async function getStaticPaths() {
   const pages = await getCollection("projects", (p) => p.data.group !== "smaller");
@@ -14,10 +14,15 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props as { project: Project };
 const { Content } = await render(project);
-const { title, summary, links, tech, period, group } = project.data;
+const { title, summary, links, tech, period, group, employer } = project.data;
+const employerEntry = employer ? await getEntry("projects", employer) : undefined;
 
 // Next project in the same order as the overview, wrapping around.
-const order = [...(await projectsIn("work")), ...(await projectsIn("personal"))];
+const order = [
+  ...(await projectsIn("work")),
+  ...(await projectsIn("workProject")),
+  ...(await projectsIn("personal")),
+];
 const next = order[(order.findIndex((p) => p.id === project.id) + 1) % order.length];
 ---
 
@@ -29,7 +34,15 @@ const next = order[(order.findIndex((p) => p.id === project.id) + 1) % order.len
     </a>
     <header class="page__head">
       <p class="page__kind">
-        {group === "work" ? "Work" : "Personal project"}
+        {groupLabels[group]}
+        {employerEntry && (
+          <>
+            {" at "}
+            <a class="link" href={`/projects/${employerEntry.id}/`}>
+              {employerEntry.data.title}
+            </a>
+          </>
+        )}
         {period && ` · ${period}`}
       </p>
       <h1 style={`view-transition-name: title-${project.id}`}>{title}</h1>
@@ -186,6 +199,15 @@ const next = order[(order.findIndex((p) => p.id === project.id) + 1) % order.len
     color: var(--glow-text);
     font-size: 0.875rem;
     font-weight: 500;
+  }
+  /* A 44px touch target around the inline employer link. */
+  .page__kind a {
+    position: relative;
+  }
+  .page__kind a::after {
+    content: "";
+    position: absolute;
+    inset: -0.85rem -0.25rem;
   }
   .page__head h1 {
     font-size: var(--step-3);

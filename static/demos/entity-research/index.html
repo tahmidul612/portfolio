@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Entity Research, replayed</title>
+    <meta
+      name="description"
+      content="A scripted replay of an Entity Research run on a made-up firm: researchers gather evidence, a reviewer checks it, and every line of the report cites a source."
+    />
+    <script>
+      // Match the site: the visitor's theme choice if they made one, else the
+      // device. The storage event keeps an embedded demo in step with the
+      // site's toggle.
+      const osDark = matchMedia("(prefers-color-scheme: dark)");
+      const setTheme = () => {
+        let t = null;
+        try {
+          t = localStorage.getItem("theme");
+        } catch {}
+        if (t !== "light" && t !== "dark")
+          t = osDark.matches ? "dark" : "light";
+        document.documentElement.dataset.theme = t;
+      };
+      setTheme();
+      addEventListener("storage", setTheme);
+      osDark.addEventListener("change", setTheme);
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500&family=Onest:wght@400;500;600&display=swap"
+    />
+    <!-- Everything on this page is invented: the firms, the people, the
+         sources and the quotes. It shows the shape of a run, not how any
+         step works. -->
+    <style>
+      /* Colours follow tahmidul612.com: sunlit shallows in light mode, deep
+         sea in dark. */
+      :root {
+        color-scheme: light;
+        --bg: oklch(97.5% 0.01 225);
+        --panel: oklch(99.3% 0.005 225);
+        --sunk: oklch(95.5% 0.014 228);
+        --ink: oklch(24% 0.04 258);
+        --muted: oklch(42% 0.035 256);
+        --line: oklch(86% 0.02 240);
+        --accent: oklch(50% 0.19 260);
+        --on-accent: oklch(99% 0.005 225);
+        --accent-soft: oklch(93% 0.035 240);
+        --ok: oklch(50% 0.13 150);
+        --ok-soft: oklch(94% 0.05 150);
+        --warn: oklch(52% 0.13 60);
+        --warn-soft: oklch(95% 0.06 85);
+        --drop: oklch(48% 0.03 256);
+        --drop-soft: oklch(93% 0.01 250);
+        --sans: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --display: "Unbounded", system-ui, sans-serif;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: oklch(15.5% 0.026 255);
+        --panel: oklch(19.5% 0.03 255);
+        --sunk: oklch(17% 0.028 255);
+        --ink: oklch(94% 0.012 230);
+        --muted: oklch(72% 0.028 244);
+        --line: oklch(30% 0.03 250);
+        --accent: oklch(80% 0.12 205);
+        --on-accent: oklch(16% 0.03 255);
+        --accent-soft: oklch(28% 0.06 230);
+        --ok: oklch(80% 0.15 150);
+        --ok-soft: oklch(27% 0.05 150);
+        --warn: oklch(83% 0.14 85);
+        --warn-soft: oklch(29% 0.05 80);
+        --drop: oklch(72% 0.028 244);
+        --drop-soft: oklch(25% 0.02 255);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font: 15px/1.5 var(--sans);
+        display: flex;
+        flex-direction: column;
+        -webkit-font-smoothing: antialiased;
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      ::selection {
+        background: color-mix(in oklch, var(--accent) 30%, transparent);
+      }
+
+      /* Top bar */
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 20px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+      }
+      .intro {
+        flex: 1 1 280px;
+        min-width: 0;
+      }
+      header h1 {
+        margin: 0;
+        font: 500 16px/1.25 var(--display);
+        letter-spacing: -0.02em;
+      }
+      header p {
+        margin: 2px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .firms {
+        display: flex;
+        padding: 3px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--sunk);
+      }
+      .firms button {
+        min-height: 44px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 999px;
+        background: none;
+        color: var(--muted);
+        font-weight: 500;
+        font-size: 14px;
+      }
+      .firms button[aria-pressed="true"] {
+        background: var(--panel);
+        color: var(--ink);
+        box-shadow: 0 0 0 1px var(--line);
+      }
+      .act {
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        font-weight: 500;
+        font-size: 14px;
+      }
+      .act.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+      }
+
+      .firms button:hover,
+      .stages button:not(:disabled):hover {
+        color: var(--ink);
+      }
+      .act:hover {
+        box-shadow: 0 0 0 4px
+          color-mix(in oklch, var(--accent) 22%, transparent);
+      }
+
+      /* Stages */
+      .stages {
+        display: flex;
+        gap: 6px;
+        list-style: none;
+        margin: 0;
+        padding: 10px 16px 0;
+      }
+      .stages button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 14px 0 8px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: none;
+        color: var(--muted);
+        font-weight: 500;
+        font-size: 14px;
+      }
+      .stages button:disabled {
+        cursor: default;
+        opacity: 0.55;
+      }
+      .stages .n {
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--sunk);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .stages button.live .n {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      .stages button[aria-current="true"] {
+        border-color: var(--accent);
+        color: var(--ink);
+        background: var(--accent-soft);
+      }
+
+      /* Layout: evidence beside the reviewer or report on wide screens, one
+         view at a time on phones. */
+      main {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        gap: 12px;
+        padding: 12px 16px 16px;
+      }
+      section {
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .scroll {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 4px 16px 16px;
+      }
+      h2 {
+        margin: 0;
+        padding: 14px 16px 6px;
+        font: 600 13px/1.2 var(--sans);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .view {
+        display: none;
+      }
+      main[data-view="review"] .view-review,
+      main[data-view="report"] .view-report,
+      main[data-view="research"] .view-review {
+        display: flex;
+      }
+      @media (max-width: 760px) {
+        html,
+        body {
+          height: auto;
+        }
+        main {
+          grid-template-columns: 1fr;
+        }
+        main:not([data-view="research"]) .evidence,
+        main[data-view="research"] .view-review {
+          display: none;
+        }
+        .scroll {
+          overflow: visible;
+        }
+        .stages {
+          justify-content: space-between;
+        }
+        .stages li {
+          flex: 1;
+        }
+        .stages button {
+          width: 100%;
+          justify-content: center;
+          padding-right: 10px;
+        }
+      }
+
+      /* Researchers */
+      .crew {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 0 16px 10px;
+      }
+      .who {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--sunk);
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .who i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--line);
+      }
+      .who.busy i {
+        background: var(--accent);
+        animation: blink 0.9s ease-in-out infinite alternate;
+      }
+      .who.done i {
+        background: var(--ok);
+      }
+      @keyframes blink {
+        to {
+          opacity: 0.3;
+        }
+      }
+
+      /* Evidence */
+      .ev {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .ev li {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        gap: 2px 10px;
+        padding: 10px 8px;
+        margin: 0 -8px;
+        border-radius: 8px;
+        border-top: 1px solid var(--line);
+        transition:
+          opacity 400ms var(--ease),
+          translate 400ms var(--ease),
+          background-color 300ms;
+      }
+      .ev li:first-child {
+        border-top: 0;
+      }
+      .ev li:not(.in) {
+        opacity: 0;
+        translate: 0 6px;
+      }
+      .ev li.hot {
+        background: var(--accent-soft);
+      }
+      .num {
+        grid-row: span 2;
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        border: 1px solid var(--line);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .ev .t {
+        font-weight: 500;
+      }
+      .ev .s {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .tag {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 1px 7px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        vertical-align: 1px;
+      }
+      .tag.fix {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+      .tag.drop {
+        background: var(--drop-soft);
+        color: var(--drop);
+      }
+      .ev li.struck .t {
+        text-decoration: line-through;
+        text-decoration-color: var(--warn);
+        color: var(--muted);
+      }
+
+      /* Reviewer */
+      .lede {
+        margin: 0 16px 8px;
+        font-size: 14px;
+        color: var(--muted);
+        max-width: 60ch;
+      }
+      .waiting {
+        margin: 8px 0 0;
+        padding: 14px;
+        border: 1px dashed var(--line);
+        border-radius: 10px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .checks {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .checks li {
+        display: grid;
+        grid-template-columns: 30px 1fr;
+        gap: 2px 10px;
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+        transition:
+          opacity 400ms var(--ease),
+          translate 400ms var(--ease);
+      }
+      .checks li:first-child {
+        border-top: 0;
+      }
+      .checks li:not(.in) {
+        opacity: 0;
+        translate: 0 6px;
+      }
+      .mark {
+        grid-row: span 2;
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 1.5px dashed var(--line);
+        transition:
+          background-color 300ms,
+          color 300ms;
+      }
+      .mark svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .checks li.judged .mark {
+        border: 0;
+      }
+      .checks li.judged.ok .mark {
+        background: var(--ok-soft);
+        color: var(--ok);
+      }
+      .checks li.judged.fix .mark {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+      .checks li.judged.drop .mark {
+        background: var(--drop-soft);
+        color: var(--drop);
+      }
+      .checks .c {
+        font-weight: 500;
+      }
+      .checks .why {
+        font-size: 14px;
+        color: var(--muted);
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 400ms var(--ease);
+      }
+      .checks .why > span {
+        overflow: hidden;
+      }
+      .checks li.judged .why {
+        grid-template-rows: 1fr;
+      }
+      .checks li.judged.fix .why {
+        color: var(--warn);
+      }
+
+      /* Report */
+      .rep-head {
+        padding: 16px 16px 4px;
+      }
+      .rep-head .k {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .rep-head h3 {
+        margin: 0;
+        font: 500 20px/1.2 var(--display);
+        letter-spacing: -0.02em;
+      }
+      .rep-head p {
+        margin: 8px 0 0;
+        max-width: 60ch;
+      }
+      .tally {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 12px 0 10px;
+      }
+      .tally span {
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .tally .ok {
+        background: var(--ok-soft);
+        color: var(--ok);
+      }
+      .tally .fix {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+      .tally .drop {
+        background: var(--drop-soft);
+        color: var(--drop);
+      }
+      .lines {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .lines > li {
+        border-top: 1px solid var(--line);
+        transition:
+          opacity 400ms var(--ease),
+          translate 400ms var(--ease);
+      }
+      .lines > li:not(.in) {
+        opacity: 0;
+        translate: 0 6px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 48px;
+        padding: 2px 0;
+      }
+      .row .t {
+        flex: 1;
+      }
+      .cites {
+        display: flex;
+        flex-shrink: 0;
+      }
+      .cite {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        background: none;
+      }
+      .cite span {
+        display: grid;
+        place-items: center;
+        min-width: 28px;
+        height: 28px;
+        padding: 0 6px;
+        border-radius: 7px;
+        border: 1px solid var(--line);
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 600;
+        transition:
+          background-color 200ms,
+          border-color 200ms;
+      }
+      .cite:hover span {
+        border-color: var(--accent);
+      }
+      .cite[aria-expanded="true"] span {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+      }
+      .src {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: var(--sunk);
+        font-size: 14px;
+      }
+      .src[hidden] {
+        display: none;
+      }
+      .src .k {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .src q {
+        display: block;
+        margin-top: 4px;
+      }
+      .left-out {
+        margin: 6px 0 0;
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .hint {
+        margin: 10px 0 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="intro">
+        <h1>Entity Research, replayed</h1>
+        <p>A scripted run. The firms, people and sources are all invented.</p>
+      </div>
+      <div class="controls">
+        <div class="firms" role="group" aria-label="Firm">
+          <button type="button" data-firm="0" aria-pressed="true">
+            Builder
+          </button>
+          <button type="button" data-firm="1" aria-pressed="false">
+            Design studio
+          </button>
+        </div>
+        <button id="go" class="act primary" type="button">
+          Skip to report
+        </button>
+      </div>
+    </header>
+
+    <ol class="stages" aria-label="Stages">
+      <li>
+        <button type="button" data-view="research">
+          <span class="n">1</span>Research
+        </button>
+      </li>
+      <li>
+        <button type="button" data-view="review">
+          <span class="n">2</span>Review
+        </button>
+      </li>
+      <li>
+        <button type="button" data-view="report">
+          <span class="n">3</span>Report
+        </button>
+      </li>
+    </ol>
+    <p id="status" class="visually-hidden" aria-live="polite"></p>
+
+    <main data-view="research">
+      <section class="evidence" aria-labelledby="h-ev">
+        <h2 id="h-ev">Evidence</h2>
+        <div class="crew" id="crew"></div>
+        <div class="scroll"><ol class="ev" id="ev"></ol></div>
+      </section>
+
+      <section class="view view-review" aria-labelledby="h-rev">
+        <h2 id="h-rev">Reviewer</h2>
+        <p class="lede">
+          Checks the facts that matter against the evidence, without seeing what
+          the researchers concluded.
+        </p>
+        <div class="scroll">
+          <p class="waiting" id="waiting">
+            Waiting for the researchers to finish.
+          </p>
+          <ol class="checks" id="checks"></ol>
+        </div>
+      </section>
+
+      <section class="view view-report" aria-labelledby="h-rep">
+        <h2 id="h-rep">Report</h2>
+        <div class="scroll">
+          <div class="rep-head" style="padding: 0 0 6px">
+            <h3 id="rep-name"></h3>
+            <div class="k" id="rep-kind"></div>
+            <p id="rep-sum"></p>
+            <div class="tally" id="tally"></div>
+          </div>
+          <ol class="lines" id="lines"></ol>
+          <p class="left-out" id="left-out" hidden></p>
+          <p class="hint">Tap a source number to see where a line came from.</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      // Invented data. No real firm, person, place or source.
+      const FIRMS = [
+        {
+          name: "Juniper Lane Builders",
+          kind: "Fictional custom-home builder",
+          summary:
+            "A small custom-home builder with three houses under way and a taste for large-format tile.",
+          evidence: [
+            {
+              by: 2,
+              t: "Builds custom homes and does whole-house renovations",
+              s: "Company website",
+              q: "We build a handful of custom homes a year, start to finish, and take on a few full renovations.",
+            },
+            {
+              by: 1,
+              t: "Registered in 2011, with two partners named",
+              s: "A public business filing",
+              q: "Juniper Lane Builders LLC. Formed 2011. Members: R. Okafor, D. Lindqvist.",
+            },
+            {
+              by: 3,
+              t: "Three homes under construction right now",
+              s: "The firm's public social profile",
+              q: "Framing's up on house number three. Tile selections next month.",
+            },
+            {
+              by: 3,
+              t: "Says it has finished 14 homes",
+              s: "Company website, projects page",
+              q: "14 completed homes and counting.",
+            },
+            {
+              by: 1,
+              t: "Named as builder on 11 finished homes",
+              s: "Public building records",
+              q: "11 finished projects list Juniper Lane Builders as the contractor.",
+            },
+            {
+              by: 2,
+              t: "Recent bathrooms use large-format porcelain",
+              s: "Project photos on the website",
+              q: "Primary bath: 24×48 porcelain, book-matched on the shower wall.",
+            },
+          ],
+          checks: [
+            {
+              c: "Two partners run the firm",
+              v: "ok",
+              why: "Matches the filing.",
+            },
+            {
+              c: "14 homes finished",
+              v: "fix",
+              ev: 4,
+              why: "The website says 14, the records show 11. The report uses 11.",
+            },
+            {
+              c: "Three homes under way",
+              v: "ok",
+              why: "Three separate sites in recent posts.",
+            },
+            {
+              c: "Uses large-format tile",
+              v: "ok",
+              why: "Seen in several project photos.",
+            },
+          ],
+          report: [
+            {
+              t: "Builds a few custom homes a year, plus whole-house renovations",
+              c: [1],
+            },
+            { t: "Run by its two founding partners since 2011", c: [2] },
+            {
+              t: "11 finished homes on record (its website says 14)",
+              c: [5, 4],
+            },
+            { t: "Three homes under construction now", c: [3] },
+            { t: "Puts large-format porcelain in its bathrooms", c: [6] },
+          ],
+        },
+        {
+          name: "Fernwood & Hale Interiors",
+          kind: "Fictional interior design studio",
+          summary:
+            "A three-person interiors studio that mostly does kitchens and baths and likes handmade tile.",
+          evidence: [
+            {
+              by: 3,
+              t: "Residential interiors, mostly kitchens and baths",
+              s: "Company website",
+              q: "Kitchens, baths and the rooms between them.",
+            },
+            {
+              by: 1,
+              t: "Partnership registered in 2017",
+              s: "A public business filing",
+              q: "Fernwood & Hale Interiors. Registered 2017. Partners: M. Fernwood, J. Hale.",
+            },
+            {
+              by: 2,
+              t: "Two designers and a project coordinator",
+              s: "Public profiles of the team",
+              q: "Three people list the studio as their employer: two designers and a coordinator.",
+            },
+            {
+              by: 2,
+              t: "About page says it has designed homes since 2015",
+              s: "Company website, about page",
+              q: "Designing homes since 2015.",
+            },
+            {
+              by: 1,
+              t: "Recent posts feature zellige and terrazzo",
+              s: "The studio's public social profile",
+              q: "Hand-cut zellige for a powder room we can't stop looking at.",
+            },
+            {
+              by: 3,
+              t: "On a design award shortlist",
+              s: "A local news story",
+              q: "…the shortlist includes a kitchen by a studio called Fernwood…",
+            },
+          ],
+          checks: [
+            {
+              c: "Founded in 2015",
+              v: "fix",
+              ev: 4,
+              why: "The filing says 2017. The report gives 2017 and mentions the 2015 claim.",
+            },
+            { c: "A team of three", v: "ok", why: "Three matching profiles." },
+            {
+              c: "Shortlisted for a design award",
+              v: "drop",
+              ev: 6,
+              why: "The story names a “Fernwood” studio but no partners. Can't tie it to this firm, so it's left out.",
+            },
+            {
+              c: "Mostly kitchens and baths",
+              v: "ok",
+              why: "The portfolio and recent posts agree.",
+            },
+          ],
+          report: [
+            {
+              t: "Designs residential interiors, mostly kitchens and baths",
+              c: [1],
+            },
+            {
+              t: "Registered in 2017 (the website says it started in 2015)",
+              c: [2, 4],
+            },
+            { t: "A team of three: two designers and a coordinator", c: [3] },
+            { t: "Recent work uses zellige and terrazzo", c: [5] },
+          ],
+          leftOut:
+            "Left out: an award shortlist the reviewer couldn't tie to this firm.",
+        },
+      ];
+      const icon = (d) => `<svg viewBox="0 0 24 24"><path d="${d}" /></svg>`;
+      const MARK = {
+        ok: icon("M5 12.5l4.5 4.5L19 7.5"),
+        fix: icon("M12 5v8M12 18.5v.01"),
+        drop: icon("M6 12h12"),
+      };
+      const LABEL = { ok: "confirmed", fix: "corrected", drop: "left out" };
+
+      const $ = (id) => document.getElementById(id);
+      const main = document.querySelector("main");
+      const goBtn = $("go");
+      const stageBtns = [...document.querySelectorAll(".stages button")];
+      const firmBtns = [...document.querySelectorAll(".firms button")];
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+      const ORDER = ["research", "review", "report"];
+
+      let firm = 0;
+      let run = 0; // bumps to cancel a playing replay
+      let reached = 0; // furthest stage index
+      let done = false;
+
+      const h = (tag, cls, html) => {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (html != null) n.innerHTML = html;
+        return n;
+      };
+      const wait = (ms, id) =>
+        new Promise((r) => setTimeout(() => r(id === run), ms));
+
+      function build() {
+        const f = FIRMS[firm];
+        $("crew").replaceChildren(
+          ...[1, 2, 3].map((i) => h("span", "who", `<i></i>Researcher ${i}`)),
+        );
+        $("ev").replaceChildren(
+          ...f.evidence.map((e, i) => {
+            const li = h(
+              "li",
+              "",
+              `<span class="num">${i + 1}</span><span class="t">${e.t}</span><span class="s">${e.s} · Researcher ${e.by}</span>`,
+            );
+            li.id = `e${i + 1}`;
+            return li;
+          }),
+        );
+        $("waiting").hidden = false;
+        $("checks").replaceChildren(
+          ...f.checks.map((c) => {
+            const li = h(
+              "li",
+              c.v,
+              `<span class="mark" aria-hidden="true"></span><span class="c">${c.c}</span><span class="why"><span><span class="visually-hidden">${LABEL[c.v]}: </span>${c.why}</span></span>`,
+            );
+            return li;
+          }),
+        );
+        $("rep-kind").textContent = f.kind;
+        $("rep-name").textContent = f.name;
+        $("rep-sum").textContent = f.summary;
+        const n = (v) => f.checks.filter((c) => c.v === v).length;
+        $("tally").innerHTML = ["ok", "fix", "drop"]
+          .filter((v) => n(v))
+          .map((v) => `<span class="${v}">${n(v)} ${LABEL[v]}</span>`)
+          .join("");
+        $("lines").replaceChildren(
+          ...f.report.map((r, i) => {
+            const li = h("li");
+            const row = h("div", "row", `<span class="t">${r.t}</span>`);
+            const cites = h("span", "cites");
+            const src = h("div", "src");
+            src.hidden = true;
+            src.id = `src${i}`;
+            for (const c of r.c) {
+              const b = h("button", "cite", `<span>${c}</span>`);
+              b.type = "button";
+              b.dataset.c = c;
+              b.setAttribute("aria-expanded", "false");
+              b.setAttribute("aria-controls", src.id);
+              b.setAttribute("aria-label", `Source ${c}`);
+              cites.append(b);
+            }
+            row.append(cites);
+            li.append(row, src);
+            return li;
+          }),
+        );
+        $("left-out").hidden = !f.leftOut;
+        $("left-out").textContent = f.leftOut || "";
+      }
+
+      function show(view) {
+        main.dataset.view = view;
+        stageBtns.forEach((b, i) => {
+          b.setAttribute(
+            "aria-current",
+            b.dataset.view === view ? "true" : "false",
+          );
+          b.disabled = i > reached;
+        });
+      }
+      function setStage(i, announce) {
+        reached = Math.max(reached, i);
+        stageBtns.forEach((b, k) => b.classList.toggle("live", k <= reached));
+        show(ORDER[i]);
+        if (announce) $("status").textContent = announce;
+      }
+
+      // Final state, used by "Skip to report" and reduced motion.
+      function finish() {
+        run++;
+        const f = FIRMS[firm];
+        document
+          .querySelectorAll(".who")
+          .forEach((w) => (w.className = "who done"));
+        document
+          .querySelectorAll(".ev li, .checks li, .lines > li")
+          .forEach((n) => n.classList.add("in"));
+        document
+          .querySelectorAll(".checks li")
+          .forEach((n) => n.classList.add("judged"));
+        document
+          .querySelectorAll(".mark")
+          .forEach((m, i) => (m.innerHTML = MARK[f.checks[i].v]));
+        f.checks.forEach(markEvidence);
+        $("waiting").hidden = true;
+        reached = 2;
+        setStage(2, `Report ready for ${f.name}.`);
+        done = true;
+        goBtn.textContent = "Replay";
+      }
+
+      function markEvidence(c) {
+        if (!c.ev) return;
+        const li = $(`e${c.ev}`);
+        li.classList.toggle("struck", c.v === "fix");
+        if (!li.querySelector(".tag"))
+          li.querySelector(".t").insertAdjacentHTML(
+            "beforeend",
+            `<span class="tag ${c.v}">${c.v === "fix" ? "corrected" : "left out"}</span>`,
+          );
+      }
+
+      async function play() {
+        const id = ++run;
+        const f = FIRMS[firm];
+        done = false;
+        reached = 0;
+        build();
+        goBtn.textContent = "Skip to report";
+        stageBtns.forEach((b) => b.classList.remove("live"));
+        setStage(0, `Researching ${f.name}.`);
+        if (reduce.matches) return finish();
+
+        const who = [...document.querySelectorAll(".who")];
+        who.forEach((w) => w.classList.add("busy"));
+        const items = [...document.querySelectorAll(".ev li")];
+        if (!(await wait(500, id))) return;
+        for (let i = 0; i < items.length; i++) {
+          items[i].classList.add("in");
+          // A researcher is done after its last item lands.
+          const by = f.evidence[i].by;
+          if (!f.evidence.slice(i + 1).some((e) => e.by === by))
+            who[by - 1].className = "who done";
+          if (!(await wait(700, id))) return;
+        }
+
+        setStage(1, "The reviewer is checking the key facts.");
+        $("waiting").hidden = true;
+        const checks = [...document.querySelectorAll(".checks li")];
+        for (let i = 0; i < checks.length; i++) {
+          checks[i].classList.add("in");
+          if (!(await wait(650, id))) return;
+          checks[i].classList.add("judged");
+          checks[i].querySelector(".mark").innerHTML = MARK[f.checks[i].v];
+          markEvidence(f.checks[i]);
+          if (!(await wait(f.checks[i].v === "ok" ? 550 : 1600, id))) return;
+        }
+        if (!(await wait(500, id))) return;
+
+        setStage(2, `Report ready for ${f.name}.`);
+        const lines = [...document.querySelectorAll(".lines > li")];
+        for (const l of lines) {
+          l.classList.add("in");
+          if (!(await wait(280, id))) return;
+        }
+        done = true;
+        goBtn.textContent = "Replay";
+      }
+
+      // Citations open the source inline and light up the evidence it points to.
+      $("lines").addEventListener("click", (e) => {
+        const b = e.target.closest(".cite");
+        if (!b) return;
+        const f = FIRMS[firm];
+        const src = $(b.getAttribute("aria-controls"));
+        const open = b.getAttribute("aria-expanded") === "true";
+        document
+          .querySelectorAll(".cite")
+          .forEach((x) => x.setAttribute("aria-expanded", "false"));
+        document.querySelectorAll(".src").forEach((s) => (s.hidden = true));
+        document
+          .querySelectorAll(".ev li.hot")
+          .forEach((x) => x.classList.remove("hot"));
+        if (open) return;
+        const n = Number(b.dataset.c);
+        const ev = f.evidence[n - 1];
+        const check = f.checks.find((c) => c.ev === n);
+        src.innerHTML = `<div class="k">[${n}] ${ev.s} · found by Researcher ${ev.by}${check ? ` · ${LABEL[check.v]} by the reviewer` : ""}</div><q>${ev.q}</q>`;
+        src.hidden = false;
+        b.setAttribute("aria-expanded", "true");
+        const li = $(`e${n}`);
+        li.classList.add("hot");
+        if (getComputedStyle(li).display !== "none" && li.offsetParent)
+          li.scrollIntoView({
+            block: "nearest",
+            behavior: reduce.matches ? "auto" : "smooth",
+          });
+      });
+
+      goBtn.addEventListener("click", () => (done ? play() : finish()));
+      stageBtns.forEach((b, i) =>
+        b.addEventListener("click", () => i <= reached && show(b.dataset.view)),
+      );
+      firmBtns.forEach((b) =>
+        b.addEventListener("click", () => {
+          firm = Number(b.dataset.firm);
+          firmBtns.forEach((x) => x.setAttribute("aria-pressed", x === b));
+          play();
+        }),
+      );
+
+      play();
+    </script>
+  </body>
+</html>

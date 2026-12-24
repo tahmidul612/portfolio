@@ -21,6 +21,13 @@ export const hasVideo = (p: Project) => {
   return existsSync(dir) && readdirSync(dir).some((f) => f.endsWith(".mp4"));
 };
 
+export const groupLabels = {
+  work: "Work",
+  workProject: "Work project",
+  personal: "Personal project",
+  smaller: "Smaller project",
+} as const;
+
 export async function projectsIn(group: Project["data"]["group"]) {
   const all = await getCollection("projects", (p) => p.data.group === group);
   return all.sort((a, b) => a.data.weight - b.data.weight);

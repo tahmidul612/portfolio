@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Room Render explainer</title>
+    <!-- Rendered by ../render.py. Open in a browser and add ?play to watch it live.
+         Every image in assets/ was made by running room-render on the public-domain plan and
+         CC0 tile photos listed in assets/SOURCES.md, with a demo job name and no company branding. -->
+    <style>
+      @font-face {
+        font-family: "Unbounded";
+        src: url("../_fonts/Unbounded.woff2") format("woff2");
+        font-weight: 200 900;
+      }
+      @font-face {
+        font-family: "Onest";
+        src: url("../_fonts/Onest.woff2") format("woff2");
+        font-weight: 100 900;
+      }
+      :root {
+        --bg: oklch(15.5% 0.026 255);
+        --panel: oklch(19.5% 0.03 255);
+        --line: #222f3c;
+        --ink: oklch(94% 0.012 230);
+        --muted: oklch(72% 0.028 244);
+        --accent: #44e7ef;
+        --amber: #fbbf24;
+        --display: "Unbounded", "DejaVu Sans", sans-serif;
+        --mono: "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+        --sans: "Onest", "Noto Sans", "DejaVu Sans", system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background:
+          radial-gradient(60% 55% at 10% 0%, oklch(78% 0.14 205 / 0.13), transparent),
+          radial-gradient(55% 60% at 100% 75%, oklch(50% 0.18 262 / 0.18), transparent),
+          var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+      .abs {
+        position: absolute;
+      }
+      .step {
+        left: 100px;
+        top: 56px;
+        font: 600 40px var(--sans);
+        color: var(--accent);
+        opacity: 0;
+        z-index: 4;
+      }
+      .frame {
+        border-radius: 14px;
+        overflow: hidden;
+        border: 2px solid var(--line);
+        background: #fff;
+        opacity: 0;
+      }
+      .frame img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .label {
+        font: 600 22px var(--sans);
+        color: var(--muted);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        opacity: 0;
+      }
+      .spec {
+        left: 1040px;
+        top: 150px;
+        width: 780px;
+        height: 720px;
+        border-radius: 14px;
+        border: 2px solid var(--line);
+        background: var(--panel);
+        padding: 24px 28px;
+        font: 22px/1.5 var(--mono);
+        white-space: pre;
+        opacity: 0;
+        overflow: hidden;
+      }
+      .spec .ln {
+        opacity: 0;
+      }
+      .spec .k {
+        color: var(--accent);
+      }
+      .spec .s {
+        color: var(--amber);
+      }
+      svg {
+        position: absolute;
+        overflow: visible;
+      }
+      .caption {
+        left: 120px;
+        width: 1680px;
+        bottom: 36px;
+        text-align: center;
+        font: 500 40px/1.35 var(--sans);
+        opacity: 0;
+        z-index: 5;
+      }
+      .caption span {
+        background: oklch(12% 0.022 255 / 0.86);
+        padding: 6px 18px;
+        border-radius: 10px;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+      }
+      .title {
+        left: 0;
+        width: 1920px;
+        top: 350px;
+        text-align: center;
+        opacity: 0;
+      }
+      .title h1 {
+        margin: 0;
+        font: 500 140px/1.05 var(--display);
+        letter-spacing: -0.045em;
+        text-shadow: 0 0 80px oklch(78% 0.14 205 / 0.45);
+      }
+      .title p {
+        margin: 16px 0 0;
+        font: 40px var(--sans);
+        color: var(--accent);
+      }
+      .end p {
+        font-size: 34px;
+      }
+      .split {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: var(--accent);
+        box-shadow: 0 0 18px var(--accent);
+      }
+      .tag {
+        font: 600 22px var(--sans);
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: oklch(12% 0.022 255 / 0.8);
+        color: var(--ink);
+      }
+      .page {
+        width: 520px;
+        height: 402px;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 24px 60px oklch(5% 0.02 255 / 0.6);
+        opacity: 0;
+      }
+      .page img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script src="../_vendor/gsap.min.js"></script>
+    <script>
+      document.fonts.load('500 40px "Unbounded"');
+      document.fonts.load('400 40px "Onest"');
+      document.fonts.load('600 26px "Onest"');
+
+      const A = "assets/";
+      const RELIEF_FRAMES = 36;
+      const frames = (mode) =>
+        Array.from({ length: RELIEF_FRAMES }, (_, i) => {
+          const n = String(i).padStart(2, "0");
+          return `<img style="position:absolute;inset:0;visibility:${i ? "hidden" : "visible"}" src="${A}relief/${mode}_${n}.jpg">`;
+        }).join("");
+
+      // The spec, abridged, as saved for this demo (metres; origin at the NW corner).
+      const SPEC = [
+        `<span class="k">"rooms"</span>: [{`,
+        `  <span class="k">"name"</span>: <span class="s">"Accessible bath"</span>,`,
+        `  <span class="k">"outline"</span>: [[0,0], [2.108,0],`,
+        `              [2.108,2.477], [0,2.477]],`,
+        `  <span class="k">"height"</span>: 2.184,`,
+        `  <span class="k">"openings"</span>: [{ <span class="s">"door"</span>, wall: <span class="s">"w3"</span>,`,
+        `                width: 0.914 }],`,
+        `  <span class="k">"fixtures"</span>: [`,
+        `    <span class="s">"wc_wall_hung"</span>, <span class="s">"vanity_floating"</span>,`,
+        `    <span class="s">"mirror"</span>, <span class="s">"shower_pan"</span>,`,
+        `    <span class="s">"shower_glass"</span>, <span class="s">"shower_head"</span> ],`,
+        `  <span class="k">"surfaces"</span>: [`,
+        `    floor → <span class="s">greige stone look</span> 24×48, offset`,
+        `    walls → <span class="s">Calacatta look</span> 24×48, polished`,
+        `  ]`,
+        `}]`,
+      ];
+
+      const CAPTIONS = [
+        { start: 0.6, end: 4.4, text: "Room Render turns a floor plan into a photoreal room, then into a report." },
+        { start: 4.8, end: 11.6, text: "It starts from an architectural plan. This one is a 1993 drawing from the U.S. National Archives." },
+        { start: 12.0, end: 19.6, text: "Claude reads the plan and writes a scene spec: the walls, door, fixtures and the tile on every surface." },
+        { start: 20.0, end: 27.6, text: "A Python layout engine cuts each surface into tile pieces, and Blender builds the room in 3D." },
+        { start: 28.0, end: 33.0, text: "Each tile photo is turned into a normal map: a picture of which way the surface faces." },
+        { start: 33.4, end: 39.6, text: "On the left is the photo alone. On the right it has its map, and the grain catches the light like stone." },
+        { start: 40.0, end: 48.6, text: "Blender's Cycles path-traces the final views. No image model is involved, so the tile on screen is the tile's own photo." },
+        { start: 49.0, end: 57.6, text: "Then it prints a client brochure and an install pack: set-out drawings, edge cuts and tile counts." },
+      ];
+
+      const stage = document.getElementById("stage");
+      const el = (html) => {
+        const t = document.createElement("template");
+        t.innerHTML = html.trim();
+        const n = t.content.firstChild;
+        stage.append(n);
+        return n;
+      };
+
+      const title = el(`<div class="abs title"><h1>Room Render</h1><p>from a floor plan to a photoreal room and an install pack</p></div>`);
+      const steps = Object.fromEntries(
+        ["The plan", "Scene spec", "Plan to 3D", "Tile maps", "Render", "Report"].map((s) => [s, el(`<div class="abs step">${s}</div>`)]),
+      );
+
+      // Plan: full sheet, then the bath
+      const sheet = el(`<div class="abs frame" style="left:260px;top:150px;width:1400px;height:910px"><img src="${A}plan-sheet.jpg"></div>`);
+      const bath = el(`<div class="abs frame" style="left:100px;top:150px;width:840px;height:806px"><img src="${A}plan-bath.jpg"></div>`);
+      // The bath's walls in the crop (crop is 1000x960 shown at 840x806, so x0.84)
+      const hl = el(`<div class="abs" style="left:${100 + 110 * 0.84}px;top:${150 + 300 * 0.84}px;width:${355 * 0.84}px;height:${440 * 0.84}px;border:4px solid var(--accent);border-radius:6px;box-shadow:0 0 24px var(--accent);opacity:0"></div>`);
+      const spec = el(`<div class="abs spec">${SPEC.map((l) => `<div class="ln">${l || " "}</div>`).join("")}</div>`);
+
+      // Plan to 3D: the spec drawn as a plan, then the cutaway render
+      const S = 300; // px per metre
+      const W = 2.1082 * S, D = 2.4765 * S;
+      const ox = 260, oy = 190;
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("width", 1920);
+      svg.setAttribute("height", 1080);
+      svg.style.left = "0";
+      svg.style.top = "0";
+      svg.style.opacity = "0";
+      svg.innerHTML = `
+        <g transform="translate(${ox},${oy})" fill="none" stroke="#44e7ef" stroke-width="4">
+          <rect id="room" x="0" y="0" width="${W}" height="${D}" stroke-dasharray="3000" stroke-dashoffset="3000"/>
+          <g class="fx" opacity="0" stroke-width="3" stroke="#93a4b8">
+            <rect x="${(0.46 - 0.18) * S}" y="0" width="${0.36 * S}" height="${0.55 * S}" rx="40"/>
+            <rect x="${(1.3 - 0.305) * S}" y="0" width="${0.61 * S}" height="${0.46 * S}"/>
+            <rect x="${1.194 * S}" y="${1.4986 * S}" width="${0.914 * S}" height="${0.978 * S}"/>
+            <line x1="${1.194 * S}" y1="${1.4986 * S}" x2="${2.108 * S}" y2="${2.4765 * S}"/>
+            <path d="M 0 ${(2.4765 - 0.2) * S} A ${0.914 * S} ${0.914 * S} 0 0 1 ${0.914 * S} ${(2.4765 - 0.2 - 0.914) * S}" stroke-dasharray="8 8"/>
+          </g>
+        </g>
+        <g fill="#93a4b8" font-family="Onest, sans-serif" font-size="24">
+          <text x="${ox + W / 2}" y="${oy - 18}" text-anchor="middle" class="dim" opacity="0">6′-11″</text>
+          <text x="${ox - 20}" y="${oy + D / 2}" text-anchor="end" class="dim" opacity="0">8′-1½″</text>
+        </g>`;
+      stage.append(svg);
+      const cut = el(`<div class="abs frame" style="left:980px;top:170px;width:840px;height:525px;background:#000"><img src="${A}still-cutaway.jpg"></div>`);
+      const cutLabel = el(`<div class="abs label" style="left:980px;top:712px">Blender, from the spec</div>`);
+      const planLabel = el(`<div class="abs label" style="left:${ox}px;top:${oy + D + 22}px">The spec, drawn as a plan</div>`);
+
+      // Tile maps
+      const face = el(`<div class="abs frame" style="left:100px;top:170px;width:300px;height:600px"><img src="${A}tile-face.jpg"></div>`);
+      const normal = el(`<div class="abs frame" style="left:100px;top:170px;width:300px;height:600px;clip-path:inset(0 0 100% 0)"><img src="${A}tile-normal.jpg"></div>`);
+      const faceLabel = el(`<div class="abs label" style="left:100px;top:790px">Tile photo → normal map</div>`);
+      const relief = el(`<div class="abs frame" style="left:520px;top:170px;width:1300px;height:731px;background:#0a0d14">
+        <div id="rf" style="position:absolute;inset:0">${frames("flat")}</div>
+        <div id="rm" style="position:absolute;inset:0;clip-path:inset(0 0 0 50%)">${frames("mapped")}</div>
+        <div class="split" id="split" style="left:50%"></div>
+        <div class="abs tag" style="left:20px;top:20px">photo only</div>
+        <div class="abs tag" style="right:20px;top:20px">photo + normal map</div>
+      </div>`);
+      const rf = relief.querySelector("#rf"), rm = relief.querySelector("#rm");
+      const sweep = { f: 0 };
+      // Every frame is in the page from the start, so a seek only flips visibility and never waits on a load.
+      const setFrame = () => {
+        const i = Math.min(RELIEF_FRAMES - 1, Math.max(0, Math.round(sweep.f)));
+        [rf, rm].forEach((g) => [...g.children].forEach((img, k) => (img.style.visibility = k === i ? "visible" : "hidden")));
+      };
+
+      // Render
+      const stills = ["doorway", "detail", "opposite"].map((v) =>
+        el(`<div class="abs frame" style="left:0;top:0;width:1920px;height:1080px;border:0;border-radius:0;background:#000"><img src="${A}still-${v}.jpg"></div>`),
+      );
+
+      // Report
+      const PAGES = ["report-cover", "report-selection", "report-setout", "report-quantities"];
+      const pages = PAGES.map((p, i) =>
+        el(`<div class="abs page" style="left:${420 + (i % 2) * 560}px;top:${110 + Math.floor(i / 2) * 412}px"><img src="${A}${p}.jpg"></div>`),
+      );
+
+      const captions = CAPTIONS.map((c) => el(`<div class="abs caption"><span>${c.text}</span></div>`));
+      const end = el(`<div class="abs title end"><h1>Room Render</h1><p>Claude plugin · MCP server · Python · Blender · three.js</p><p>built at Raphael Porcelain · tahmidul612.com</p></div>`);
+
+      // Timeline
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power2.out", duration: 0.5 } });
+      const showStep = (name, at, until) => {
+        tl.fromTo(steps[name], { opacity: 0, y: 10 }, { opacity: 1, y: 0 }, at).to(steps[name], { opacity: 0, duration: 0.3 }, until);
+      };
+      CAPTIONS.forEach((c, i) => {
+        tl.fromTo(captions[i], { opacity: 0 }, { opacity: 1, duration: 0.3 }, c.start).to(captions[i], { opacity: 0, duration: 0.3 }, c.end - 0.3);
+      });
+
+      tl.fromTo(title, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.8 }, 0.2).to(title, { opacity: 0, duration: 0.5 }, 4.1);
+
+      // The plan
+      showStep("The plan", 4.8, 11.7);
+      tl.fromTo(sheet, { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.8 }, 5.0);
+      // Zoom inside the frame, toward the bath (about 24% across, 37% down the sheet).
+      tl.to(sheet.querySelector("img"), { scale: 3.2, transformOrigin: "24% 37%", duration: 2.4, ease: "power2.inOut" }, 8.2);
+      tl.to(sheet, { opacity: 0, duration: 0.5 }, 10.4);
+      tl.fromTo(bath, { opacity: 0 }, { opacity: 1, duration: 0.5 }, 10.4);
+
+      // Scene spec
+      showStep("Scene spec", 12.0, 19.7);
+      tl.to(hl, { opacity: 1, duration: 0.4 }, 12.2);
+      tl.to(spec, { opacity: 1 }, 12.6);
+      [...spec.querySelectorAll(".ln")].forEach((l, k) => tl.to(l, { opacity: 1, duration: 0.2 }, 13.0 + k * 0.32));
+
+      // Plan to 3D
+      showStep("Plan to 3D", 20.0, 27.7);
+      tl.to([bath, hl, spec], { opacity: 0, duration: 0.4 }, 20.0);
+      tl.to(svg, { opacity: 1, duration: 0.3 }, 20.3);
+      tl.to(svg.querySelector("#room"), { attr: { "stroke-dashoffset": 0 }, duration: 1.4, ease: "power1.inOut" }, 20.4);
+      tl.to(svg.querySelectorAll(".dim"), { opacity: 1, duration: 0.4 }, 21.4);
+      tl.to(svg.querySelector(".fx"), { opacity: 1, duration: 0.5 }, 21.8);
+      tl.to(planLabel, { opacity: 1 }, 22.0);
+      tl.fromTo(cut, { opacity: 0, scale: 0.92, rotate: -2 }, { opacity: 1, scale: 1, rotate: 0, duration: 1.0 }, 23.2);
+      tl.to(cutLabel, { opacity: 1 }, 23.8);
+
+      // Tile maps
+      showStep("Tile maps", 28.0, 39.7);
+      tl.to([svg, cut, cutLabel, planLabel], { opacity: 0, duration: 0.4 }, 28.0);
+      tl.fromTo(face, { opacity: 0, y: 20 }, { opacity: 1, y: 0 }, 28.4);
+      tl.set(normal, { opacity: 1 }, 29.4);
+      tl.to(normal, { clipPath: "inset(0 0 0% 0)", duration: 1.6, ease: "power1.inOut" }, 29.6);
+      tl.to(faceLabel, { opacity: 1 }, 29.6);
+      tl.fromTo(relief, { opacity: 0 }, { opacity: 1 }, 31.2);
+      tl.to(sweep, { f: RELIEF_FRAMES - 1, duration: 8, ease: "sine.inOut", onUpdate: setFrame }, 31.6);
+      // The split drifts so both halves see the light pass
+      tl.fromTo("#split", { left: "50%" }, { left: "35%", duration: 3, ease: "sine.inOut" }, 34.0);
+      tl.fromTo(rm, { clipPath: "inset(0 0 0 50%)" }, { clipPath: "inset(0 0 0 35%)", duration: 3, ease: "sine.inOut" }, 34.0);
+
+      // Render
+      showStep("Render", 40.0, 48.7);
+      tl.to([face, normal, faceLabel, relief], { opacity: 0, duration: 0.4 }, 40.0);
+      const st = [40.2, 43.2, 46.0];
+      stills.forEach((s, i) => {
+        tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.6 }, st[i]);
+        tl.fromTo(s.querySelector("img"), { scale: 1.0 }, { scale: 1.06, duration: 3.6, ease: "none" }, st[i]);
+      });
+      tl.to(stills, { opacity: 0, duration: 0.5 }, 48.8);
+
+      // Report
+      showStep("Report", 49.0, 57.7);
+      pages.forEach((p, i) => tl.fromTo(p, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6 }, 49.4 + i * 1.2));
+
+      // End
+      tl.to(pages, { opacity: 0, duration: 0.5 }, 57.8);
+      tl.fromTo(end, { opacity: 0 }, { opacity: 1, duration: 0.6 }, 58.4);
+      tl.set({}, {}, 62);
+
+      window.EXPLAINER = { duration: 62, poster: 41.5, captions: CAPTIONS };
+      window.seek = (t) => {
+        tl.seek(t, false);
+      };
+      tl.seek(0);
+      setFrame();
+      if (location.search.includes("play")) tl.play();
+    </script>
+  </body>
+</html>

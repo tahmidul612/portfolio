@@ -55,6 +55,7 @@ def main() -> int:
     ap.add_argument("--crf", type=int, default=28, help="x264 quality, higher is smaller")
     ap.add_argument("--out", type=Path, help="default: content/projects/<slug>")
     ap.add_argument("--name", default="explainer", help="output base name")
+    ap.add_argument("--poster-only", action="store_true", help="refresh the poster without re-rendering the video")
     ap.add_argument("--preview", metavar="T1,T2", help="only save PNG frames at these times, then exit")
     args = ap.parse_args()
 
@@ -83,6 +84,19 @@ def main() -> int:
             browser.close()
             return 0
 
+        def shoot_poster() -> None:
+            # The player draws its controls over the bottom of the poster, so leave the burned-in caption out.
+            page.evaluate("t => { window.seek(t); }", meta["poster"])
+            page.add_style_tag(content=".caption { visibility: hidden !important; }")
+            png = page.screenshot(type="png")
+            subprocess.run(["magick", "png:-", "-quality", "82", str(poster)], input=png, check=True)
+
+        if args.poster_only:
+            shoot_poster()
+            browser.close()
+            print(poster.relative_to(REPO))
+            return 0
+
         ffmpeg = subprocess.Popen(
             [
                 "ffmpeg", "-y", "-loglevel", "error",
@@ -102,11 +116,8 @@ def main() -> int:
             sys.exit("ffmpeg failed")
         print()
 
-        page.evaluate("t => { window.seek(t); }", meta["poster"])
-        png = page.screenshot(type="png")
+        shoot_poster()
         browser.close()
-
-    subprocess.run(["magick", "png:-", "-quality", "82", str(poster)], input=png, check=True)
 
     lines = ["WEBVTT", ""]
     for i, c in enumerate(meta["captions"], 1):

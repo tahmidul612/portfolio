@@ -15,9 +15,12 @@ const projects = defineCollection({
       title: z.string(),
       // The card text on the overview.
       summary: z.string().optional(),
-      // work and personal get their own pages; smaller renders inline at the
-      // bottom of the overview.
-      group: z.enum(["work", "personal", "smaller"]),
+      // work is a job (it also fills the Experience timeline); workProject is
+      // something built at one of those jobs. Both, and personal, get their own
+      // pages; smaller renders inline at the bottom of the overview.
+      group: z.enum(["work", "workProject", "personal", "smaller"]),
+      // workProject entries: the id of the work entry it was built at.
+      employer: z.string().optional(),
       // Lower comes first within a group.
       weight: z.number(),
       // Work entries: when it ran, shown next to the title.
