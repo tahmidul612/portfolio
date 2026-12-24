@@ -8,7 +8,9 @@ import { email } from "@lib/site";
 import profile from "../assets/profile.jpg";
 
 const work = await projectsIn("work");
-const featured = (await projectsIn("personal")).filter((p) => p.data.featured);
+const featured = [...(await projectsIn("workProject")), ...(await projectsIn("personal"))].filter(
+  (p) => p.data.featured,
+);
 const [current] = work;
 ---
 

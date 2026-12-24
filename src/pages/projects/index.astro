@@ -5,6 +5,7 @@ import ProjectItem from "@components/ProjectItem.astro";
 import { projectsIn } from "@lib/projects";
 
 const work = await projectsIn("work");
+const workProjects = await projectsIn("workProject");
 const personal = await projectsIn("personal");
 const smaller = await getEntry("projects", "smaller");
 const { Content: Smaller } = smaller ? await render(smaller) : { Content: null };
@@ -51,6 +52,16 @@ const oldAnchors = Object.fromEntries(
         <ProjectItem project={p} layout="row" />
       ))}
     </div>
+    {workProjects.length > 0 && (
+      <>
+        <h3 class="sub">Built at work</h3>
+        <div class="features">
+          {workProjects.map((p) => (
+            <ProjectItem project={p} />
+          ))}
+        </div>
+      </>
+    )}
   </section>
 
   <section class="wrap block" aria-labelledby="personal-projects">

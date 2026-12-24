@@ -1,0 +1,56 @@
+---
+title: "Entity Research"
+summary: "A business intelligence plugin for Claude. A few agents look into a company, a separate reviewer checks what they found, and every line of the report cites a source."
+group: workProject
+employer: "raphael-porcelain"
+weight: 20
+period: "Oct 2026 – now"
+featured: true
+demo: true
+thumbnail: "thumbnail.webp"
+thumbnailAlt: "A report on a fictional builder from the Entity Research demo. One line is open to show the public record it cites, which corrected the number on the firm's website."
+tech:
+  - "Claude plugin"
+  - "Claude Code"
+  - "Subagents"
+  - "MCP"
+  - "Python"
+  - "Docker"
+---
+
+import Video from "@components/Video.astro";
+import Demo from "@components/Demo.astro";
+import explainerPoster from "./explainer-poster.webp";
+import explainerCaptions from "./explainer.vtt?url";
+import demoPoster from "./demo-poster.webp";
+
+Before a sales rep calls a builder or a design firm, someone has to find out who they are: what they build, who runs them, and what they're working on right now. Entity Research does that legwork. It's the business intelligence tool I built for Raphael's sales team. You give it a company name and get back a report where every claim links to where it came from.
+
+<Video
+  src="/projects/entity-research/explainer.mp4"
+  poster={explainerPoster}
+  captions={explainerCaptions}
+  caption="One research run on a made-up firm"
+/>
+
+The firm in the video is invented, and so is everything found about it. Real runs are about real companies, so this page shows the shape of a run and leaves out how each step works.
+
+The demo below is a scripted replay on two made-up firms. Watch the researchers collect evidence and the reviewer catch a wrong number, then tap any source number in the report to see what it points to.
+
+<Demo
+  src="/demos/entity-research/"
+  title="Entity Research, replayed"
+  poster={demoPoster}
+/>
+
+## Agents that check each other
+
+Several research agents work on it at the same time. When they're done, a separate reviewer agent goes back over the facts that matter. It sees the evidence but not the other agents' conclusions, so it can't just nod along. Anything it can't confirm gets corrected or flagged, and a writer agent builds the report from what's left.
+
+## No keys in the agents
+
+The agents never hold an API key. Every paid lookup goes through one server I host, so the keys live in one place.
+
+## Where it runs
+
+It's a Claude plugin, distributed through the company's plugin marketplace, so the team installs it from Claude without touching a terminal. I develop it and run the bigger batches from Claude Code.

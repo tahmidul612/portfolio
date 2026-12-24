@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Entity Research explainer</title>
+    <!-- Rendered by ../render.py. Open in a browser and add ?play to watch it live.
+         Everything here is invented: the firm, the findings and the sources. It shows the
+         shape of a run, not how any stage works. -->
+    <style>
+      @font-face {
+        font-family: "Unbounded";
+        src: url("../_fonts/Unbounded.woff2") format("woff2");
+        font-weight: 200 900;
+      }
+      @font-face {
+        font-family: "Onest";
+        src: url("../_fonts/Onest.woff2") format("woff2");
+        font-weight: 100 900;
+      }
+      :root {
+        --bg: oklch(15.5% 0.026 255);
+        --panel: oklch(19.5% 0.03 255);
+        --panel2: oklch(22% 0.035 250);
+        --line: #222f3c;
+        --ink: oklch(94% 0.012 230);
+        --muted: oklch(72% 0.028 244);
+        --accent: #44e7ef;
+        --amber: #fbbf24;
+        --green: #5edb81;
+        --red: #f87171;
+        --display: "Unbounded", "DejaVu Sans", sans-serif;
+        --sans: "Onest", "Noto Sans", "DejaVu Sans", system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background:
+          radial-gradient(60% 55% at 10% 0%, oklch(78% 0.14 205 / 0.13), transparent),
+          radial-gradient(55% 60% at 100% 75%, oklch(50% 0.18 262 / 0.18), transparent),
+          var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+      .abs {
+        position: absolute;
+      }
+      .step {
+        left: 100px;
+        top: 56px;
+        font: 600 40px var(--sans);
+        color: var(--accent);
+        opacity: 0;
+      }
+      .lead {
+        left: 100px;
+        top: 364px;
+        width: 400px;
+        padding: 26px 28px;
+        border-radius: 16px;
+        border: 2px solid var(--accent);
+        background: var(--panel);
+        opacity: 0;
+      }
+      .lead .k {
+        font: 600 18px var(--sans);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .lead .v {
+        font: 600 34px/1.2 var(--sans);
+        margin-top: 8px;
+      }
+      .lane {
+        left: 570px;
+        width: 690px;
+        height: 128px;
+        border-radius: 14px;
+        border: 2px solid var(--line);
+        background: var(--panel);
+        padding: 14px 20px;
+        opacity: 0;
+      }
+      .lane .name {
+        font: 600 26px var(--sans);
+      }
+      .lane .who {
+        font: 20px var(--sans);
+        color: var(--muted);
+        margin-left: 10px;
+      }
+      .finds {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .find {
+        font: 20px/1 var(--sans);
+        padding: 9px 12px;
+        border-radius: 8px;
+        background: var(--panel2);
+        border: 1.5px solid #30445a;
+        white-space: nowrap;
+        opacity: 0;
+      }
+      .find i {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--accent);
+        margin-right: 8px;
+        vertical-align: 2px;
+      }
+      svg {
+        position: absolute;
+        inset: 0;
+      }
+      .rev {
+        left: 1320px;
+        top: 180px;
+        width: 520px;
+        border-radius: 16px;
+        border: 2px solid var(--amber);
+        background: var(--panel);
+        padding: 22px 26px;
+        opacity: 0;
+      }
+      .rev h3,
+      .rep h3 {
+        margin: 0 0 6px;
+        font: 600 30px var(--sans);
+      }
+      .rev .sub,
+      .rep .sub {
+        font: 21px/1.35 var(--sans);
+        color: var(--muted);
+        margin-bottom: 14px;
+      }
+      .chk {
+        position: relative;
+        font: 22px/1.3 var(--sans);
+        padding: 10px 0 10px 44px;
+        border-top: 1px solid var(--line);
+        opacity: 0;
+      }
+      .chk .m {
+        position: absolute;
+        left: 0;
+        top: 8px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        font: 700 20px/30px var(--sans);
+        text-align: center;
+        color: var(--bg);
+        opacity: 0;
+      }
+      .chk .m.ok {
+        background: var(--green);
+      }
+      .chk .m.no {
+        background: var(--amber);
+      }
+      .chk .fix {
+        display: block;
+        color: var(--amber);
+        font-size: 20px;
+        opacity: 0;
+        height: 0;
+      }
+      .rep {
+        left: 1320px;
+        top: 160px;
+        width: 520px;
+        border-radius: 16px;
+        border: 2px solid var(--accent);
+        background: var(--panel);
+        padding: 22px 26px;
+        opacity: 0;
+      }
+      .rep .fit {
+        display: inline-block;
+        margin: 4px 0 16px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: oklch(35% 0.08 160);
+        color: var(--green);
+        font: 600 22px var(--sans);
+      }
+      .rl {
+        font: 22px/1.4 var(--sans);
+        padding: 9px 0;
+        border-top: 1px solid var(--line);
+        opacity: 0;
+      }
+      .rl sup {
+        color: var(--accent);
+        font-weight: 600;
+        margin-left: 4px;
+      }
+      .srcs {
+        margin-top: 12px;
+        font: 18px/1.5 var(--sans);
+        color: var(--muted);
+        opacity: 0;
+      }
+      .caption {
+        left: 120px;
+        width: 1680px;
+        bottom: 36px;
+        text-align: center;
+        font: 500 40px/1.35 var(--sans);
+        opacity: 0;
+        z-index: 5;
+      }
+      .caption span {
+        background: oklch(12% 0.022 255 / 0.86);
+        padding: 6px 18px;
+        border-radius: 10px;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+      }
+      .title {
+        left: 0;
+        width: 1920px;
+        top: 350px;
+        text-align: center;
+        opacity: 0;
+      }
+      .title h1 {
+        margin: 0;
+        font: 500 132px/1.05 var(--display);
+        letter-spacing: -0.045em;
+        text-shadow: 0 0 80px oklch(78% 0.14 205 / 0.45);
+      }
+      .title p {
+        margin: 16px 0 0;
+        font: 40px var(--sans);
+        color: var(--accent);
+      }
+      .end p {
+        font-size: 34px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script src="../_vendor/gsap.min.js"></script>
+    <script>
+      document.fonts.load('500 40px "Unbounded"');
+      document.fonts.load('400 40px "Onest"');
+      document.fonts.load('600 26px "Onest"');
+
+      // Invented example. No real firm, town, person or source.
+      const LANES = [
+        { name: "Researcher 1", finds: ["custom homes", "14 homes listed", "2 partners"] },
+        { name: "Researcher 2", finds: ["registered 2011", "3 builds under way"] },
+        { name: "Researcher 3", finds: ["11 finished homes", "large-format tile", "renovations"] },
+      ];
+      const CHECKS = [
+        { t: "Two partners named in the filing", ok: true },
+        { t: "3 builds under way", ok: true },
+        { t: "Large-format tile in the baths", ok: true },
+        { t: "14 homes finished", ok: false, fix: "The website lists 14, the records show 11. The report uses 11." },
+      ];
+      const REPORT = [
+        ["Custom homes and whole-house renovations", 1],
+        ["Run by two partners, registered in 2011", 2],
+        ["11 finished homes on record (the website lists 14)", 3],
+        ["3 builds under way, large-format tile in the baths", 4],
+      ];
+
+      const CAPTIONS = [
+        { start: 0.6, end: 5.6, text: "Entity Research is a business intelligence plugin for Claude. It finds out who a company is before sales calls them." },
+        { start: 6.0, end: 9.6, text: "It starts from a company name." },
+        { start: 10.0, end: 19.6, text: "Several research agents work on it in parallel." },
+        { start: 20.0, end: 25.8, text: "A separate reviewer re-checks the facts that matter. It gets the evidence but never the other agents' conclusions." },
+        { start: 26.2, end: 33.6, text: "Here the website claimed 14 finished homes. The records show 11, so the report says 11." },
+        { start: 34.0, end: 42.6, text: "A writer turns what survived review into a report where every line has a source." },
+      ];
+
+      const stage = document.getElementById("stage");
+      const el = (html) => {
+        const t = document.createElement("template");
+        t.innerHTML = html.trim();
+        const n = t.content.firstChild;
+        stage.append(n);
+        return n;
+      };
+
+      const title = el(`<div class="abs title"><h1>Entity Research</h1><p>business intelligence from Claude agents that check each other</p></div>`);
+      const steps = Object.fromEntries(["Intake", "Research", "Review", "Report"].map((s) => [s, el(`<div class="abs step">${s}</div>`)]));
+      const lead = el(`<div class="abs lead"><div class="k">Company</div><div class="v">Juniper Lane Builders</div><div class="k" style="margin-top:6px;text-transform:none;letter-spacing:0;font-weight:400;font-size:20px">a fictional custom-home builder</div></div>`);
+
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("width", 1920);
+      svg.setAttribute("height", 1080);
+      stage.append(svg);
+      const path = (d, color = "#44e7ef") => {
+        const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("d", d);
+        p.setAttribute("fill", "none");
+        p.setAttribute("stroke", color);
+        p.setAttribute("stroke-width", "3");
+        p.setAttribute("stroke-opacity", "0.7");
+        p.setAttribute("stroke-dasharray", 900);
+        p.setAttribute("stroke-dashoffset", 900);
+        svg.append(p);
+        return p;
+      };
+
+      const laneY = (i) => 200 + i * 190;
+      const lanes = LANES.map((l, i) =>
+        el(`<div class="abs lane" style="top:${laneY(i)}px"><span class="name">${l.name}</span><div class="finds">${l.finds.map((f) => `<span class="find"><i></i>${f}</span>`).join("")}</div></div>`),
+      );
+      const fanout = LANES.map((_, i) => path(`M 500 454 C 540 454, 540 ${laneY(i) + 64}, 568 ${laneY(i) + 64}`));
+      const toRev = path(`M 1262 454 L 1318 454`, "#fbbf24");
+
+      const rev = el(`<div class="abs rev"><h3>Reviewer</h3><div class="sub">It gets the evidence, but not the other agents' conclusions.</div>${CHECKS.map(
+        (c) => `<div class="chk"><span class="m ${c.ok ? "ok" : "no"}">${c.ok ? "✓" : "!"}</span>${c.t}${c.fix ? `<span class="fix">${c.fix}</span>` : ""}</div>`,
+      ).join("")}</div>`);
+
+      const rep = el(`<div class="abs rep"><h3>Juniper Lane Builders</h3><div class="sub">Research report · fictional example</div>${REPORT.map(
+        ([t, n]) => `<div class="rl">${t}<sup>[${n}]</sup></div>`,
+      ).join("")}<div class="srcs">[1] company website &nbsp;[2] business filing &nbsp;[3] public records &nbsp;[4] public profile</div></div>`);
+
+      const captions = CAPTIONS.map((c) => el(`<div class="abs caption"><span>${c.text}</span></div>`));
+      const end = el(`<div class="abs title end"><h1>Entity Research</h1><p>Claude plugin · subagents · MCP</p><p>built at Raphael Porcelain · tahmidul612.com</p></div>`);
+
+      // Timeline
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power2.out", duration: 0.5 } });
+      const showStep = (name, at, until) => {
+        tl.fromTo(steps[name], { opacity: 0, y: 10 }, { opacity: 1, y: 0 }, at).to(steps[name], { opacity: 0, duration: 0.3 }, until);
+      };
+      CAPTIONS.forEach((c, i) => {
+        tl.fromTo(captions[i], { opacity: 0 }, { opacity: 1, duration: 0.3 }, c.start).to(captions[i], { opacity: 0, duration: 0.3 }, c.end - 0.3);
+      });
+
+      tl.fromTo(title, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.8 }, 0.2).to(title, { opacity: 0, duration: 0.5 }, 5.3);
+
+      // Intake
+      showStep("Intake", 6.0, 9.7);
+      tl.fromTo(lead, { opacity: 0, x: -30 }, { opacity: 1, x: 0 }, 6.2);
+
+      // Research: the lanes fill in interleaved, so they read as parallel
+      showStep("Research", 10.0, 19.7);
+      fanout.forEach((p, i) => tl.to(p, { attr: { "stroke-dashoffset": 0 }, duration: 0.8, ease: "power1.inOut" }, 10.3 + i * 0.15));
+      tl.fromTo(lanes, { opacity: 0, x: 30 }, { opacity: 1, x: 0, stagger: 0.15 }, 10.8);
+      const order = [];
+      for (let k = 0; k < 3; k++) lanes.forEach((l) => l.querySelectorAll(".find")[k] && order.push(l.querySelectorAll(".find")[k]));
+      order.forEach((f, k) => tl.fromTo(f, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.3 }, 12.4 + k * 0.6));
+      tl.to(lead, { opacity: 0.35, duration: 0.4 }, 19.0);
+
+      // Review: three checks pass, the last one gets corrected
+      showStep("Review", 20.0, 33.7);
+      tl.to(toRev, { attr: { "stroke-dashoffset": 0 }, duration: 0.6 }, 20.2);
+      tl.fromTo(rev, { opacity: 0, x: 30 }, { opacity: 1, x: 0 }, 20.6);
+      tl.to([...lanes, ...fanout], { opacity: 0.35, duration: 0.5 }, 20.8);
+      const chks = [...rev.querySelectorAll(".chk")];
+      chks.forEach((c, k) => {
+        const t = 22.0 + k * 1.5;
+        tl.to(c, { opacity: 1, duration: 0.3 }, t).to(c.querySelector(".m"), { opacity: 1, duration: 0.3 }, t + 0.8);
+        const fix = c.querySelector(".fix");
+        if (fix) tl.to(fix, { opacity: 1, height: "auto", marginTop: 6, duration: 0.4 }, 27.0);
+      });
+
+      // Report
+      showStep("Report", 34.0, 42.7);
+      tl.to(rev, { opacity: 0, x: -20, duration: 0.4 }, 34.0);
+      tl.to(toRev, { attr: { "stroke-opacity": 0 }, duration: 0.3 }, 34.0);
+      tl.fromTo(rep, { opacity: 0, y: 20 }, { opacity: 1, y: 0 }, 34.5);
+      [...rep.querySelectorAll(".rl")].forEach((r, k) => tl.to(r, { opacity: 1, duration: 0.35 }, 35.6 + k * 0.9));
+      tl.to(rep.querySelector(".srcs"), { opacity: 1 }, 39.4);
+
+      // End
+      tl.to([lead, ...lanes, rep, ...fanout], { opacity: 0, duration: 0.5 }, 42.8);
+      tl.fromTo(end, { opacity: 0 }, { opacity: 1, duration: 0.6 }, 43.4);
+      tl.set({}, {}, 48);
+
+      window.EXPLAINER = { duration: 48, poster: 41, captions: CAPTIONS };
+      window.seek = (t) => {
+        tl.seek(t, false);
+      };
+      tl.seek(0);
+      if (location.search.includes("play")) tl.play();
+    </script>
+  </body>
+</html>

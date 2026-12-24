@@ -5,7 +5,8 @@ import Badges from "@components/Badges.astro";
 import Icon from "@components/Icon.astro";
 import Links from "@components/Links.astro";
 import Tech from "@components/Tech.astro";
-import { projectsIn, type Project } from "@lib/projects";
+import { getEntry } from "astro:content";
+import { groupLabels, projectsIn, type Project } from "@lib/projects";
 
 export async function getStaticPaths() {
   const pages = await getCollection("projects", (p) => p.data.group !== "smaller");
@@ -14,10 +15,15 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props as { project: Project };
 const { Content } = await render(project);
-const { title, summary, links, tech, period, group } = project.data;
+const { title, summary, links, tech, period, group, employer } = project.data;
+const employerEntry = employer ? await getEntry("projects", employer) : undefined;
 
 // Next project in the same order as the overview, wrapping around.
-const order = [...(await projectsIn("work")), ...(await projectsIn("personal"))];
+const order = [
+  ...(await projectsIn("work")),
+  ...(await projectsIn("workProject")),
+  ...(await projectsIn("personal")),
+];
 const next = order[(order.findIndex((p) => p.id === project.id) + 1) % order.length];
 ---
 
@@ -29,7 +35,15 @@ const next = order[(order.findIndex((p) => p.id === project.id) + 1) % order.len
     </a>
     <header class="page__head">
       <p class="page__kind">
-        {group === "work" ? "Work" : "Personal project"}
+        {groupLabels[group]}
+        {employerEntry && (
+          <>
+            {" at "}
+            <a class="link" href={`/projects/${employerEntry.id}/`}>
+              {employerEntry.data.title}
+            </a>
+          </>
+        )}
         {period && ` · ${period}`}
       </p>
       <h1 style={`view-transition-name: title-${project.id}`}>{title}</h1>
