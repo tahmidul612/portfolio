@@ -43,15 +43,26 @@
   \vspace{1mm}
 
   \header{Work Experience}
+  \textbf{Quattro Residences and Viridis Outdoor} \hfill Remote, Contract\\
+  \textit{Forward Deployed Engineer} \hfill December 2026 - Current\\
+  \vspace{1mm}
+  \begin{itemize}
+    \item Scope, build and run software with the founders of sister real estate and landscaping companies
+    \item Built a PostGIS database of public property records, refreshed daily from nine sources, and a sales map
+    \item Built a plant data store and API where Claude agents propose sourced records and a person approves each one
+    \item Built a daily pipeline that collects reels, transcribes them with Whisper and tags them with Claude
+    \item Shipped a private SvelteKit dashboard behind Cloudflare Access with tickets, costs and a live project roadmap
+  \end{itemize}
+  \vspace{1mm}
   \textbf{Raphael Porcelain} \hfill Remote\\
   \textit{Automation Engineer} \hfill October 2025 - Current\\
   \vspace{1mm}
   \begin{itemize}
     \item Built 15+ n8n workflows, including a competitive intelligence pipeline that tracks competitors on nine social platforms and writes weekly AI reports, with RAG over past weeks in Qdrant and MongoDB
-    \item Built lead generation and enrichment automation with Clay.com, Google Maps and Salesforce CRM
-    \item Wrote Python and JavaScript scrapers for Houzz and Google Maps business listings
-    \item Rebuilt lead enrichment as a FastAPI and React app on the OpenAI Batch API with RBAC, a review UI, and CI/CD deployment
-    \item Collaborate with cross-functional stakeholders to translate business requirements into scalable technical solutions
+    \item Merged lead scraping, OpenAI Batch enrichment and a leads map into one FastAPI and React suite
+    \item Built Room Render, a Claude plugin that turns a floor plan into tiled Blender renders and install PDFs
+    \item Built Entity Research, a Claude plugin whose agents research a company, check each other and cite every source
+    \item Automated lead generation with Clay.com and Salesforce CRM, and wrote Houzz and Google Maps scrapers
   \end{itemize}
   \vspace{1mm}
   \textbf{AI Buddy Catalyst Labs} \hfill Remote\\
@@ -60,27 +71,24 @@
   \begin{itemize}
     \item Built n8n AI agents and a FastAPI content pipeline that chains five LLMs in sequence
     \item Published insta\_rag, a configuration-driven RAG library, to PyPI with tests and an automated release workflow
-    \item Wrote Ansible playbooks and GitHub Actions CD for a kubeadm Kubernetes cluster with Tailscale and cert-manager
+    \item Wrote Ansible playbooks and GitHub Actions CD for a kubeadm Kubernetes cluster
   \end{itemize}
   \vspace{1mm}
 
   \header{Skills}
   \textbf{Programming Languages:} Python, JavaScript, TypeScript, Rust, Java, C++, Bash, PowerShell \\
-  \textbf{Tools and Frameworks:} n8n, FastAPI, React, Docker, Traefik, Ansible, Kubernetes, Clay.com, Salesforce CRM, GitHub Actions CI/CD \\
-  \textbf{AI/ML:} OpenAI API (Batch, structured outputs), Claude API, Vapi voice agents, RAG pipelines, Qdrant, MongoDB, Ollama \\
+  \textbf{Tools and Frameworks:} n8n, FastAPI, React, SvelteKit, Docker, Traefik, Ansible, Kubernetes, Salesforce, CI/CD \\
+  \textbf{AI/ML:} Claude Code, Claude API, MCP, OpenAI API, Vapi voice agents, RAG pipelines, Ollama \\
+  \textbf{Databases:} PostgreSQL, PostGIS, MongoDB, Qdrant \\
   \textbf{Cloud Platforms:} Google Cloud Platform (GCP), AWS (EC2, S3), Cloudflare (Pages, Workers, Tunnel), Vercel \\
-  \textbf{Server Management:} Arch and Ubuntu Server, Docker Compose, Portainer, Ansible, Homelab (8 years) \\
-  \textbf{Operating Systems:} Windows 7/8/10/11, MacOS, Debian distros, Arch distros
+  \textbf{Systems:} Arch and Ubuntu Server, Windows, MacOS, Docker Compose, Homelab (8 years)
 
   \header{Projects}
   \textbf{Edwin, AI Phone Agent} {\sl Vapi, Claude, Telnyx SIP, ElevenLabs, Python, n8n} \\
-  Claude briefs and places calls through a Vapi voice agent that handles voicemail and phone menus; live handover to my phone and call reports are in testing.
-
-  \textbf{Competitive Intelligence Pipeline} {\sl n8n, Python, JavaScript, OpenAI API, MongoDB, Qdrant} \\
-  Scrapes nine social platforms weekly, runs two-stage AI analysis with RAG over prior weeks, emails HTML and PDF reports.
+  Claude briefs and places calls through a Vapi voice agent that handles voicemail and phone menus.
 
   \textbf{Should I Get Gas} {\sl Python, React, Claude API, Vercel} \\
-  Gas price timing advisor for 62 regions: scheduled Python data pipeline and a React PWA, live at \href{https://shouldigetgas.vercel.app}{shouldigetgas.vercel.app}.
+  Gas price timing advisor for 62 regions: Python data pipeline and React PWA at \href{https://shouldigetgas.vercel.app}{shouldigetgas.vercel.app}.
 
   \vspace{1mm}
   \header{Awards}

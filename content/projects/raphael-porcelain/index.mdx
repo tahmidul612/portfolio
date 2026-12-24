@@ -1,6 +1,6 @@
 ---
 title: "Raphael Porcelain"
-summary: "Automation engineer since October 2025: n8n pipelines, lead tools, and internal web apps for a porcelain tile wholesaler."
+summary: "Automation engineer since October 2025: n8n pipelines, a lead generation suite, and Claude plugins for a porcelain tile wholesaler."
 group: work
 weight: 10
 period: "Oct 2025 – now"
@@ -34,10 +34,12 @@ The first thing I built was the competitive intelligence pipeline: n8n workflows
 
 Lead generation came next: scrapers for Houzz and Google Maps, classification prompts in Clay.com that decide whether a business is a wholesale target, an advertising partner, or a competitor showroom, and a sync into Salesforce. When the n8n enrichment workflow got too big to maintain, I replaced it with a FastAPI and React app that crawls each lead's website, checks Google Maps, and runs specialized agents through the OpenAI Batch API, then lets a person review the result field by field before export. It has role-based access through a shared Better Auth server and ships as Docker images from GitHub Actions behind Traefik.
 
+In fall 2026 I merged the Google Maps scraper, the enrichment app and a map of ten thousand plus leads into one suite, Raphael Atlas. The three had separate databases and sign-ins; Atlas has one of each.
+
 ## Claude plugins
 
 Since October 2026 I have been building Claude plugins, published through a plugin marketplace I set up for the company, so the team gets new tools inside Claude instead of another web app. Two of them have their own pages. [Room Render](/projects/room-render/) turns a client's floor plan into a tiled 3D room, path-traced in Blender, with a client brochure and an install pack. [Entity Research](/projects/entity-research/) has a team of agents research a company before sales calls it, with a separate reviewer checking their facts.
 
-## Smaller apps
+## The first tile visualizer
 
-I also built a map and spreadsheet view of ten thousand plus leads for the sales team. The first tile visualizer streamed an AI rendered isometric room to the browser; Room Render replaced it with real geometry, so the tile in the picture is the actual tile.
+Before Room Render I built an app that streamed an AI rendered isometric room to the browser. Room Render replaced it with real geometry, so the tile in the picture is the actual tile.
