@@ -1,11 +1,10 @@
 ---
-import { getCollection, render } from "astro:content";
+import { getCollection, getEntry, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import Badges from "@components/Badges.astro";
 import Icon from "@components/Icon.astro";
 import Links from "@components/Links.astro";
 import Tech from "@components/Tech.astro";
-import { getEntry } from "astro:content";
 import { groupLabels, projectsIn, type Project } from "@lib/projects";
 
 export async function getStaticPaths() {
@@ -200,6 +199,15 @@ const next = order[(order.findIndex((p) => p.id === project.id) + 1) % order.len
     color: var(--glow-text);
     font-size: 0.875rem;
     font-weight: 500;
+  }
+  /* A 44px touch target around the inline employer link. */
+  .page__kind a {
+    position: relative;
+  }
+  .page__kind a::after {
+    content: "";
+    position: absolute;
+    inset: -0.85rem -0.25rem;
   }
   .page__head h1 {
     font-size: var(--step-3);

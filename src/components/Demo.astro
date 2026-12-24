@@ -11,15 +11,27 @@ interface Props {
   src: string;
   title?: string;
   poster?: ImageMetadata;
+  /** Portrait poster (3:4) for phones, where a wide one would be cropped to its middle. */
+  posterPhone?: ImageMetadata;
   /** Aspect ratio on wide screens. Phones get a taller frame. */
   ratio?: string;
 }
-const { src, title = "Interactive demo", poster, ratio = "16 / 10" } = Astro.props;
+const { src, title = "Interactive demo", poster, posterPhone, ratio = "16 / 10" } = Astro.props;
 ---
 
 <figure class="pdemo" style={`--ratio: ${ratio}`}>
   <div class="pdemo__frame" data-src={src} data-title={title}>
-    {poster && <Image class="pdemo__poster" src={poster} alt="" width={1400} />}
+    {poster && (
+      <Image
+        class:list={["pdemo__poster", posterPhone && "pdemo__poster--wide"]}
+        src={poster}
+        alt=""
+        width={1400}
+      />
+    )}
+    {posterPhone && (
+      <Image class="pdemo__poster pdemo__poster--phone" src={posterPhone} alt="" width={780} />
+    )}
     <button class="btn btn--primary pdemo__play" type="button">
       <Icon name="play" />
       <span class="pdemo__label">Try the demo</span>
@@ -104,6 +116,18 @@ const { src, title = "Interactive demo", poster, ratio = "16 / 10" } = Astro.pro
   .pdemo__frame :global(.pdemo__poster) {
     filter: saturate(0.9) brightness(0.8);
     transition: filter 300ms var(--ease-out);
+  }
+  /* Lazy images that aren't displayed aren't downloaded. Same breakpoint as
+     the script above. */
+  @media (max-width: 40rem) {
+    .pdemo__frame :global(.pdemo__poster--wide) {
+      display: none;
+    }
+  }
+  @media (min-width: 40.01rem) {
+    .pdemo__frame :global(.pdemo__poster--phone) {
+      display: none;
+    }
   }
   /* Loading: the poster dims and the button turns into a status. */
   .pdemo__frame :global(iframe) {
