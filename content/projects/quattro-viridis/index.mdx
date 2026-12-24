@@ -1,0 +1,42 @@
+---
+title: "Quattro Residences & Viridis Outdoor"
+summary: "Forward deployed engineer since December 2026: the databases, data pipelines and private dashboard for a real estate company and its landscaping sister company."
+group: work
+weight: 5
+period: "Dec 2026 – now"
+role: "Forward Deployed Engineer"
+tech:
+  - "Claude Code"
+  - "Claude API"
+  - "Python"
+  - "SvelteKit"
+  - "PostgreSQL"
+  - "PostGIS"
+  - "Docker"
+  - "Cloudflare"
+  - "GitHub Actions"
+---
+
+Quattro Residences and Viridis Outdoor are sister companies in New Jersey. Quattro is in real estate, and Viridis is a new landscaping company. I started with them in December 2026 on contract, next to my work at Raphael Porcelain. I talk to the founders about what they need, plan it, build it, and run it on a server that belongs to them.
+
+## Property records
+
+Public property records in New Jersey are spread over state and county agencies, each with its own file format. I built one PostGIS database for them. Every morning it asks nine public sources whether there is something newer and loads what changed. Each row keeps the file and line it came from, and a file that looks wrong is held until a person has looked at it.
+
+For Quattro I also built a map and table of home prices and sales for every town in the county.
+
+## Plant data store
+
+Viridis needs plant facts it can trust, so I built a Postgres store where every fact keeps its source. Claude agents can only reach it through an API, with tokens that limit what each one may do. They propose records, and nothing goes in until I approve it.
+
+## Reels and websites
+
+A daily pipeline collects landscaping reels and websites into a searchable library. It drops the duplicates, transcribes the videos with Whisper on our own server, and has Claude describe and tag them.
+
+## The dashboard
+
+The founders have a private SvelteKit dashboard behind Cloudflare Access. It shows the home sales map, the reels, the roadmap, the running costs and a ticket for every question that is waiting on them, so they don't need a GitHub account to follow the work.
+
+## How I work on it
+
+Claude Code agents write most of the code. I approve each plan before anything gets built, a separate agent reviews the result, and every decision is written down. The code lives in the client's own GitHub organization with setup docs and a runbook, so another developer could take over from the repos.

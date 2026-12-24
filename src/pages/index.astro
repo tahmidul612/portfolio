@@ -11,7 +11,6 @@ const work = await projectsIn("work");
 const featured = [...(await projectsIn("workProject")), ...(await projectsIn("personal"))].filter(
   (p) => p.data.featured,
 );
-const [current] = work;
 ---
 
 <Base>
@@ -24,12 +23,13 @@ const [current] = work;
       <h1 class="hero__name">Tahmidul Islam</h1>
     </div>
     <p class="hero__role rise" style="--i: 1">
-      Automation engineer at <a href={`/projects/${current.id}/`}>Raphael Porcelain</a>, working
+      Engineer at <a href="/projects/raphael-porcelain/">Raphael Porcelain</a> and{" "}
+      <a href="/projects/quattro-viridis/">Quattro Residences & Viridis Outdoor</a>, working
       remotely from Toronto.
     </p>
     <p class="hero__bio rise" style="--i: 2">
-      Right now that means building n8n workflows, AI pipelines, and internal web apps for a
-      porcelain tile wholesaler.
+      I build data pipelines, internal web apps and Claude agents, as automation engineer for a tile
+      wholesaler and forward deployed engineer for two sister companies.
     </p>
     <div class="hero__cta rise" style="--i: 3">
       <a class="btn btn--primary" href="/resume/">

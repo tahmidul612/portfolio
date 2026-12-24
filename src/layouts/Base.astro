@@ -10,8 +10,10 @@ interface Props {
 }
 
 const site = "Tahmidul Islam";
-const { title, description = "Automation engineer in Toronto. Projects, resume and contact." } =
-  Astro.props;
+const {
+  title,
+  description = "Automation and forward deployed engineer in Toronto. Projects, resume and contact.",
+} = Astro.props;
 const fullTitle = title ? `${title} · ${site}` : `${site} · Automation engineer`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
