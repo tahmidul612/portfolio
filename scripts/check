@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Every check to pass before a merge. Add new ones here or to .pre-commit-config.yaml:
+# GitHub Actions only deploys.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if [ ! node_modules/.package-lock.json -nt package-lock.json ]; then
+  npm ci
+fi
+
+pre-commit run --all-files
+pre-commit run --all-files --hook-stage pre-push
+npm run build

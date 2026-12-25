@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Personal portfolio at <https://tahmidul612.com>, built with Astro (static output) and hosted on Cloudflare Pages. Scripts are in `package.json`; run `npm run format` and `npm run check` before committing.
+Personal portfolio at <https://tahmidul612.com>, built with Astro (static output) and hosted on Cloudflare Pages. Scripts are in `package.json`; run `npm run format` before committing and `scripts/check` before merging. `pre-commit install` runs the quick checks on commit and push. Put new checks in `scripts/check` or `.pre-commit-config.yaml`, not in GitHub Actions, which only deploys.
 
 ## Layout
 
